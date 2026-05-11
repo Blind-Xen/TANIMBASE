@@ -471,3 +471,50 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--cream);color:va
   box-shadow:var(--shadow-l);white-space:nowrap;
   font-weight:600;font-size:12.5px;display:none;z-index:9999;
 }
+
+/* ══════════════════════════════════════════════
+   DETAILED CARE GUIDE SECTION
+══════════════════════════════════════════════ */
+.care-guide-note {
+  font-size:12.5px;color:var(--dust);
+  margin-bottom:16px;font-style:italic;
+}
+
+.care-guide-sections {
+  display:flex;flex-direction:column;gap:16px;
+}
+
+.care-guide-item {
+  border:1.5px solid var(--border);
+  border-radius:var(--r);
+  overflow:hidden;
+}
+
+.care-guide-header {
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;
+  background:var(--fog);
+  border-bottom:1.5px solid var(--border);
+}
+
+.care-guide-icon {
+  width:28px;height:28px;
+  background:var(--forest);
+  border-radius:var(--r-xs);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.care-guide-icon i { color:#fff;font-size:15px; }
+
+.care-guide-label {
+  font-size:11px;font-weight:800;
+  text-transform:uppercase;letter-spacing:.1em;
+  color:var(--forest);
+}
+
+.care-guide-text {
+  padding:14px 16px;
+  font-size:13.5px;line-height:1.85;
+  color:var(--slate);
+  white-space:pre-line;
+}

@@ -5,7 +5,7 @@
 //
 // Endpoints:
 //   api.php                  → returns all plants
-//   api.php?id=1             → returns one plant by id
+//   api.php?id=1             → returns one plant by id (includes care guide)
 //   api.php?tag=medicinal    → returns plants filtered by tag
 //   api.php?search=malunggay → returns plants matching search
 // ══════════════════════════════════════════════
@@ -16,8 +16,7 @@ header("Access-Control-Allow-Origin: *");
 require_once "db.php";
 
 // ── Helper: format a plant row into a clean array ──
-// Keys match exactly what tanimbase.js expects (flat, camelCase)
-function formatPlant($row) {
+function formatPlant($row, $care = null) {
     return [
         "id"             => (int) $row["id"],
         "localName"      => $row["local_name"],
@@ -39,33 +38,46 @@ function formatPlant($row) {
         "lifespan"       => $row["lifespan"],
         "flowerColor"    => $row["flower_color"],
         "harvestTime"    => $row["harvest_time"],
-        "image"          => $row["image"] // filename only e.g. malunggay.jpg
+        "image"          => $row["image"],
+        // Detailed care guide from plant_care table (null if not yet written)
+        "careGuide"      => $care ? [
+            "planting"    => $care["planting"],
+            "watering"    => $care["watering"],
+            "pruning"     => $care["pruning"],
+            "fertilizing" => $care["fertilizing"]
+        ] : null
     ];
 }
 
 // ── Route the request ──
 
-// GET single plant by id
+// GET single plant by id — includes care guide via JOIN
 if (isset($_GET["id"])) {
-    $id   = (int) $_GET["id"];
-    $sql  = "SELECT * FROM plants WHERE id = ?";
-    $stmt = mysqli_prepare($conn, $sql);
+    $id = (int) $_GET["id"];
+
+    // Fetch plant
+    $stmt = mysqli_prepare($conn, "SELECT * FROM plants WHERE id = ?");
     mysqli_stmt_bind_param($stmt, "i", $id);
     mysqli_stmt_execute($stmt);
-    $result = mysqli_stmt_get_result($stmt);
-    $row    = mysqli_fetch_assoc($result);
+    $row = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
 
-    if ($row) {
-        echo json_encode(["success" => true, "plant" => formatPlant($row)]);
-    } else {
+    if (!$row) {
         echo json_encode(["success" => false, "error" => "Plant not found."]);
+        exit;
     }
+
+    // Fetch care guide for this plant
+    $careStmt = mysqli_prepare($conn, "SELECT * FROM plant_care WHERE plant_id = ?");
+    mysqli_stmt_bind_param($careStmt, "i", $id);
+    mysqli_stmt_execute($careStmt);
+    $careRow = mysqli_fetch_assoc(mysqli_stmt_get_result($careStmt));
+
+    echo json_encode(["success" => true, "plant" => formatPlant($row, $careRow ?: null)]);
 
 // GET plants filtered by tag
 } elseif (isset($_GET["tag"]) && $_GET["tag"] !== "all") {
     $tag  = "%" . mysqli_real_escape_string($conn, $_GET["tag"]) . "%";
-    $sql  = "SELECT * FROM plants WHERE tags LIKE ? ORDER BY local_name ASC";
-    $stmt = mysqli_prepare($conn, $sql);
+    $stmt = mysqli_prepare($conn, "SELECT * FROM plants WHERE tags LIKE ? ORDER BY local_name ASC");
     mysqli_stmt_bind_param($stmt, "s", $tag);
     mysqli_stmt_execute($stmt);
     $result = mysqli_stmt_get_result($stmt);
@@ -78,16 +90,16 @@ if (isset($_GET["id"])) {
 
 // GET plants by search keyword
 } elseif (isset($_GET["search"]) && $_GET["search"] !== "") {
-    $q   = "%" . mysqli_real_escape_string($conn, $_GET["search"]) . "%";
-    $sql = "SELECT * FROM plants
-            WHERE local_name  LIKE ?
-               OR sci_name    LIKE ?
-               OR family      LIKE ?
-               OR also_known  LIKE ?
-               OR description LIKE ?
-               OR uses        LIKE ?
-               OR regions     LIKE ?
-            ORDER BY local_name ASC";
+    $q    = "%" . mysqli_real_escape_string($conn, $_GET["search"]) . "%";
+    $sql  = "SELECT * FROM plants
+             WHERE local_name  LIKE ?
+                OR sci_name    LIKE ?
+                OR family      LIKE ?
+                OR also_known  LIKE ?
+                OR description LIKE ?
+                OR uses        LIKE ?
+                OR regions     LIKE ?
+             ORDER BY local_name ASC";
     $stmt = mysqli_prepare($conn, $sql);
     mysqli_stmt_bind_param($stmt, "sssssss", $q, $q, $q, $q, $q, $q, $q);
     mysqli_stmt_execute($stmt);
@@ -101,8 +113,7 @@ if (isset($_GET["id"])) {
 
 // GET all plants (default)
 } else {
-    $sql    = "SELECT * FROM plants ORDER BY local_name ASC";
-    $result = mysqli_query($conn, $sql);
+    $result = mysqli_query($conn, "SELECT * FROM plants ORDER BY local_name ASC");
 
     $plants = [];
     while ($row = mysqli_fetch_assoc($result)) {

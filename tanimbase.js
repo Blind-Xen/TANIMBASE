@@ -315,6 +315,51 @@ function showDetail(id) {
           </div>
         </div>` : ''}
 
+        ${p.careGuide && (p.careGuide.planting || p.careGuide.watering || p.careGuide.pruning || p.careGuide.fertilizing) ? `
+        <div class="detail-section">
+          <div class="detail-section-title"><i class="material-icons">menu_book</i> Detailed Care Guide</div>
+          <p class="care-guide-note">Step-by-step guidance for growing this plant successfully.</p>
+          <div class="care-guide-sections">
+
+            ${p.careGuide.planting ? `
+            <div class="care-guide-item">
+              <div class="care-guide-header">
+                <div class="care-guide-icon"><i class="material-icons">agriculture</i></div>
+                <div class="care-guide-label">Planting Guide</div>
+              </div>
+              <p class="care-guide-text">${p.careGuide.planting}</p>
+            </div>` : ''}
+
+            ${p.careGuide.watering ? `
+            <div class="care-guide-item">
+              <div class="care-guide-header">
+                <div class="care-guide-icon"><i class="material-icons">water_drop</i></div>
+                <div class="care-guide-label">Watering Guide</div>
+              </div>
+              <p class="care-guide-text">${p.careGuide.watering}</p>
+            </div>` : ''}
+
+            ${p.careGuide.pruning ? `
+            <div class="care-guide-item">
+              <div class="care-guide-header">
+                <div class="care-guide-icon"><i class="material-icons">content_cut</i></div>
+                <div class="care-guide-label">Pruning Guide</div>
+              </div>
+              <p class="care-guide-text">${p.careGuide.pruning}</p>
+            </div>` : ''}
+
+            ${p.careGuide.fertilizing ? `
+            <div class="care-guide-item">
+              <div class="care-guide-header">
+                <div class="care-guide-icon"><i class="material-icons">science</i></div>
+                <div class="care-guide-label">Fertilizing Guide</div>
+              </div>
+              <p class="care-guide-text">${p.careGuide.fertilizing}</p>
+            </div>` : ''}
+
+          </div>
+        </div>` : ''}
+
       </div>
     </div>`;
 

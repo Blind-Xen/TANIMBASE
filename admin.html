@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TanimBase Admin</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="tanimbase.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="adm-sidebar" id="adm-sidebar">
+  <div class="adm-sidebar-top">
+    <div class="adm-brand">
+      <div class="adm-brand-icon">🌿</div>
+      <div>
+        <div class="adm-brand-name">TanimBase</div>
+        <div class="adm-brand-role">Admin Panel</div>
+      </div>
+    </div>
+
+    <nav class="adm-nav">
+      <div class="adm-nav-label">Manage</div>
+      <a class="adm-nav-item active" onclick="switchTab('plants')" href="#">
+        <i class="material-icons">eco</i>
+        <span>Plants</span>
+        <span class="adm-nav-badge" id="nav-badge-plants">—</span>
+      </a>
+      <a class="adm-nav-item" onclick="switchTab('categories')" href="#">
+        <i class="material-icons">label</i>
+        <span>Categories</span>
+      </a>
+      <a class="adm-nav-item" onclick="switchTab('settings')" href="#">
+        <i class="material-icons">tune</i>
+        <span>Settings</span>
+      </a>
+    </nav>
+
+    <div class="adm-nav-label" style="margin-top:24px;">Filter by Category</div>
+    <div class="adm-filters" id="adm-filters">
+      <button class="adm-filter active" data-filter="all" onclick="setAdminFilter('all',this)">
+        <span class="adm-filter-dot" style="background:#4CAF50"></span> All Plants
+      </button>
+      <button class="adm-filter" data-filter="medicinal" onclick="setAdminFilter('medicinal',this)">
+        <span class="adm-filter-dot" style="background:#00796b"></span> Medicinal
+      </button>
+      <button class="adm-filter" data-filter="edible" onclick="setAdminFilter('edible',this)">
+        <span class="adm-filter-dot" style="background:#388e3c"></span> Edible
+      </button>
+      <button class="adm-filter" data-filter="crop" onclick="setAdminFilter('crop',this)">
+        <span class="adm-filter-dot" style="background:#f57f17"></span> Crop
+      </button>
+      <button class="adm-filter" data-filter="ornamental" onclick="setAdminFilter('ornamental',this)">
+        <span class="adm-filter-dot" style="background:#c2185b"></span> Ornamental
+      </button>
+      <button class="adm-filter" data-filter="timber" onclick="setAdminFilter('timber',this)">
+        <span class="adm-filter-dot" style="background:#5d4037"></span> Timber
+      </button>
+      <button class="adm-filter" data-filter="aromatic" onclick="setAdminFilter('aromatic',this)">
+        <span class="adm-filter-dot" style="background:#7b1fa2"></span> Aromatic
+      </button>
+    </div>
+
+    <div class="adm-stats-block">
+      <div class="adm-stat">
+        <span class="adm-stat-num" id="s-total">—</span>
+        <span class="adm-stat-lbl">Total</span>
+      </div>
+      <div class="adm-stat">
+        <span class="adm-stat-num" id="s-med">—</span>
+        <span class="adm-stat-lbl">Medicinal</span>
+      </div>
+      <div class="adm-stat">
+        <span class="adm-stat-num" id="s-edible">—</span>
+        <span class="adm-stat-lbl">Edible</span>
+      </div>
+      <div class="adm-stat">
+        <span class="adm-stat-num" id="s-crop">—</span>
+        <span class="adm-stat-lbl">Crop</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="adm-sidebar-bottom">
+    <a href="tanimbase.html" class="adm-view-user">
+      <i class="material-icons">visibility</i> View as User
+    </a>
+  </div>
+</aside>
+
+<!-- SIDEBAR TOGGLE (mobile) -->
+<button class="adm-sidebar-toggle" id="sidebar-toggle" onclick="toggleAdminSidebar()">
+  <i class="material-icons">menu</i>
+</button>
+<div class="adm-sidebar-backdrop" id="sidebar-backdrop" onclick="toggleAdminSidebar()"></div>
+
+<!-- MAIN -->
+<main class="adm-main">
+
+  <!-- TOP BAR -->
+  <div class="adm-topbar">
+    <div class="adm-topbar-left">
+      <div class="adm-search-wrap">
+        <i class="material-icons">search</i>
+        <input type="search" id="admin-search" placeholder="Search plants…" oninput="handleAdminSearch(this.value)" autocomplete="off">
+      </div>
+    </div>
+    <div class="adm-topbar-right">
+      <button class="adm-btn-primary" onclick="openAddModal()">
+        <i class="material-icons">add</i> Add Plant
+      </button>
+    </div>
+  </div>
+
+  <!-- TAB: PLANTS -->
+  <div class="adm-tab-content active" id="tab-plants">
+    <div class="adm-results-meta" id="adm-results-meta"></div>
+
+    <div id="adm-loading" class="adm-loading">
+      <span class="adm-spinner"></span> Loading plants…
+    </div>
+
+    <div class="adm-plant-grid" id="adm-plant-grid"></div>
+
+    <div class="adm-empty" id="adm-empty" style="display:none;">
+      <i class="material-icons">yard</i>
+      <p>No plants found.</p>
+      <button class="adm-btn-primary" onclick="openAddModal()"><i class="material-icons">add</i> Add First Plant</button>
+    </div>
+  </div>
+
+  <!-- TAB: CATEGORIES -->
+  <div class="adm-tab-content" id="tab-categories">
+    <div class="adm-section-title">Plant Categories</div>
+    <div class="adm-categories-grid">
+      <div class="adm-cat-card" style="--cat-color:#00796b">
+        <div class="adm-cat-icon"><i class="material-icons">medication</i></div>
+        <div class="adm-cat-name">Medicinal</div>
+        <div class="adm-cat-desc">Plants used in traditional and alternative medicine</div>
+        <div class="adm-cat-count" id="cat-medicinal">— plants</div>
+      </div>
+      <div class="adm-cat-card" style="--cat-color:#388e3c">
+        <div class="adm-cat-icon"><i class="material-icons">restaurant</i></div>
+        <div class="adm-cat-name">Edible</div>
+        <div class="adm-cat-desc">Plants with edible parts for food and nutrition</div>
+        <div class="adm-cat-count" id="cat-edible">— plants</div>
+      </div>
+      <div class="adm-cat-card" style="--cat-color:#f57f17">
+        <div class="adm-cat-icon"><i class="material-icons">agriculture</i></div>
+        <div class="adm-cat-name">Crop</div>
+        <div class="adm-cat-desc">Commercially grown crops for agricultural production</div>
+        <div class="adm-cat-count" id="cat-crop">— plants</div>
+      </div>
+      <div class="adm-cat-card" style="--cat-color:#c2185b">
+        <div class="adm-cat-icon"><i class="material-icons">local_florist</i></div>
+        <div class="adm-cat-name">Ornamental</div>
+        <div class="adm-cat-desc">Decorative plants used for landscaping and gardens</div>
+        <div class="adm-cat-count" id="cat-ornamental">— plants</div>
+      </div>
+      <div class="adm-cat-card" style="--cat-color:#5d4037">
+        <div class="adm-cat-icon"><i class="material-icons">forest</i></div>
+        <div class="adm-cat-name">Timber</div>
+        <div class="adm-cat-desc">Trees valued for their wood and timber production</div>
+        <div class="adm-cat-count" id="cat-timber">— plants</div>
+      </div>
+      <div class="adm-cat-card" style="--cat-color:#7b1fa2">
+        <div class="adm-cat-icon"><i class="material-icons">spa</i></div>
+        <div class="adm-cat-name">Aromatic</div>
+        <div class="adm-cat-desc">Fragrant plants used in perfumery and aromatherapy</div>
+        <div class="adm-cat-count" id="cat-aromatic">— plants</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: SETTINGS -->
+  <div class="adm-tab-content" id="tab-settings">
+    <div class="adm-section-title">System Settings</div>
+    <div class="adm-settings-list">
+      <div class="adm-settings-group">
+        <div class="adm-settings-group-label">Database</div>
+        <div class="adm-setting-row">
+          <div>
+            <div class="adm-setting-name">Connection Status</div>
+            <div class="adm-setting-desc">Current database connection health</div>
+          </div>
+          <span class="adm-status-badge success" id="db-status">Checking…</span>
+        </div>
+        <div class="adm-setting-row">
+          <div>
+            <div class="adm-setting-name">Total Records</div>
+            <div class="adm-setting-desc">Number of plant entries in the database</div>
+          </div>
+          <span class="adm-setting-value" id="db-count">—</span>
+        </div>
+      </div>
+      <div class="adm-settings-group">
+        <div class="adm-settings-group-label">Admin Access</div>
+        <div class="adm-setting-row">
+          <div>
+            <div class="adm-setting-name">Admin Password</div>
+            <div class="adm-setting-desc">Password required to access this admin panel</div>
+          </div>
+          <span class="adm-setting-value">••••••••</span>
+        </div>
+        <div class="adm-setting-row">
+          <div>
+            <div class="adm-setting-name">Access Level</div>
+            <div class="adm-setting-desc">Role assigned to this admin session</div>
+          </div>
+          <span class="adm-status-badge info">Full Access</span>
+        </div>
+      </div>
+      <div class="adm-settings-group">
+        <div class="adm-settings-group-label">Module Info</div>
+        <div class="adm-setting-row">
+          <div>
+            <div class="adm-setting-name">Module</div>
+            <div class="adm-setting-desc">TanimBase — Philippine Plant Information System</div>
+          </div>
+          <span class="adm-setting-value">v1.0</span>
+        </div>
+        <div class="adm-setting-row">
+          <div>
+            <div class="adm-setting-name">Part of</div>
+            <div class="adm-setting-desc">Roots Platform · Oroquieta City DA</div>
+          </div>
+          <span class="adm-setting-value">Module 6</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ADD / EDIT DRAWER -->
+<div class="adm-drawer-backdrop" id="drawer-backdrop" onclick="closeDrawer()"></div>
+<div class="adm-drawer" id="adm-drawer">
+  <div class="adm-drawer-header">
+    <div>
+      <div class="adm-drawer-title" id="drawer-title">Add New Plant</div>
+      <div class="adm-drawer-sub" id="drawer-sub">Fill in the plant details below</div>
+    </div>
+    <button class="adm-drawer-close" onclick="closeDrawer()"><i class="material-icons">close</i></button>
+  </div>
+
+  <!-- CHANGE 1: added enctype="multipart/form-data" -->
+  <form id="plant-form" onsubmit="submitForm(event)" enctype="multipart/form-data" class="adm-drawer-form">
+    <input type="hidden" id="field-id">
+
+    <div class="adm-form-section">
+      <div class="adm-form-section-label">Basic Info</div>
+      <div class="adm-form-row">
+        <div class="adm-field">
+          <label>Local Name <span class="req">*</span></label>
+          <input type="text" id="field-local-name" placeholder="e.g. Malunggay" required>
+        </div>
+        <div class="adm-field">
+          <label>Scientific Name <span class="req">*</span></label>
+          <input type="text" id="field-sci-name" placeholder="e.g. Moringa oleifera" required>
+        </div>
+      </div>
+      <div class="adm-form-row">
+        <div class="adm-field">
+          <label>Family <span class="req">*</span></label>
+          <input type="text" id="field-family" placeholder="e.g. Moringaceae" required>
+        </div>
+        <div class="adm-field">
+          <label>Also Known As</label>
+          <input type="text" id="field-also-known" placeholder="Separate with commas">
+        </div>
+      </div>
+      <!-- NOTE 3: emoji field (required by instructions) -->
+      <div class="adm-form-row">
+        <div class="adm-field">
+          <label>Emoji</label>
+          <input type="text" id="field-emoji" placeholder="e.g. 🌿">
+          <span class="adm-hint">Single emoji as placeholder until photo is added.</span>
+        </div>
+      </div>
+
+      <!-- CHANGE 2: file input + current image preview, placed after emoji -->
+      <div class="adm-field" style="margin-top:4px;">
+        <label>Plant Photo</label>
+        <input type="file" id="field-image" name="image" accept="image/jpeg,image/png,image/webp">
+        <span class="adm-hint">Optional. JPG, PNG, or WEBP. Max 5MB.</span>
+      </div>
+
+      <div class="adm-field" id="current-image-wrap" style="display:none;margin-top:8px;">
+        <label>Current Photo</label>
+        <img id="current-image-preview"
+             src="" alt="Current plant photo"
+             style="width:120px;height:80px;object-fit:cover;border-radius:8px;border:1px solid #ddd;">
+        <span class="adm-hint">Upload a new photo above to replace this one.</span>
+      </div>
+    </div>
+
+    <div class="adm-form-section">
+      <div class="adm-form-section-label">Categories</div>
+      <div class="adm-tag-checks">
+        <label><input type="checkbox" name="tags" value="medicinal"><span>💊 Medicinal</span></label>
+        <label><input type="checkbox" name="tags" value="edible"><span>🥗 Edible</span></label>
+        <label><input type="checkbox" name="tags" value="crop"><span>🌾 Crop</span></label>
+        <label><input type="checkbox" name="tags" value="ornamental"><span>🌸 Ornamental</span></label>
+        <label><input type="checkbox" name="tags" value="timber"><span>🪵 Timber</span></label>
+        <label><input type="checkbox" name="tags" value="aromatic"><span>🌺 Aromatic</span></label>
+      </div>
+    </div>
+
+    <div class="adm-form-section">
+      <div class="adm-form-section-label">Description & Uses</div>
+      <div class="adm-field">
+        <label>Description <span class="req">*</span></label>
+        <textarea id="field-description" placeholder="Describe the plant…" required></textarea>
+      </div>
+      <div class="adm-field" style="margin-top:12px;">
+        <label>Uses / Benefits <span class="req">*</span></label>
+        <textarea id="field-uses" placeholder="One use per line…" required style="min-height:90px;"></textarea>
+        <span class="adm-hint">Enter each use on a new line</span>
+      </div>
+      <div class="adm-field" style="margin-top:12px;">
+        <label>Warnings / Cautions</label>
+        <textarea id="field-warnings" placeholder="Leave blank if none…" style="min-height:50px;"></textarea>
+      </div>
+    </div>
+
+    <div class="adm-form-section">
+      <div class="adm-form-section-label">Care Guide</div>
+      <div class="adm-form-row">
+        <div class="adm-field">
+          <label>Watering</label>
+          <input type="text" id="field-water" placeholder="e.g. Low — drought tolerant">
+        </div>
+        <div class="adm-field">
+          <label>Sunlight</label>
+          <input type="text" id="field-light" placeholder="e.g. Full sun">
+        </div>
+      </div>
+      <div class="adm-form-row">
+        <div class="adm-field">
+          <label>Soil Type</label>
+          <input type="text" id="field-soil" placeholder="e.g. Well-draining sandy loam">
+        </div>
+        <div class="adm-field">
+          <label>Growth Rate</label>
+          <input type="text" id="field-growth" placeholder="e.g. Fast">
+        </div>
+      </div>
+      <div class="adm-form-row">
+        <div class="adm-field">
+          <label>Difficulty</label>
+          <select id="field-difficulty">
+            <option value="">— Select —</option>
+            <option value="Easy">Easy</option>
+            <option value="Moderate">Moderate</option>
+            <option value="Hard">Hard</option>
+          </select>
+        </div>
+        <div class="adm-field">
+          <label>Regions</label>
+          <input type="text" id="field-regions" placeholder="e.g. Nationwide, Luzon">
+        </div>
+      </div>
+    </div>
+
+    <div class="adm-form-section">
+      <div class="adm-form-section-label">Quick Facts</div>
+      <div class="adm-form-row">
+        <div class="adm-field">
+          <label>Height</label>
+          <input type="text" id="field-height" placeholder="e.g. 3–12 meters">
+        </div>
+        <div class="adm-field">
+          <label>Lifespan</label>
+          <input type="text" id="field-lifespan" placeholder="e.g. Perennial">
+        </div>
+      </div>
+      <div class="adm-form-row">
+        <div class="adm-field">
+          <label>Flower Color</label>
+          <input type="text" id="field-flower-color" placeholder="e.g. White / Cream">
+        </div>
+        <div class="adm-field">
+          <label>Harvest Time</label>
+          <input type="text" id="field-harvest-time" placeholder="e.g. Year-round">
+        </div>
+      </div>
+    </div>
+
+    <div class="adm-drawer-actions">
+      <button type="button" class="adm-btn-ghost" onclick="closeDrawer()">Cancel</button>
+      <button type="submit" class="adm-btn-primary">
+        <i class="material-icons">save</i>
+        <span id="save-label">Save Plant</span>
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- DELETE CONFIRM -->
+<div class="adm-confirm-overlay" id="confirm-modal">
+  <div class="adm-confirm-box">
+    <div class="adm-confirm-icon"><i class="material-icons">delete_forever</i></div>
+    <div class="adm-confirm-title">Delete this plant?</div>
+    <p id="confirm-msg" class="adm-confirm-desc">This will permanently remove the plant from the database.</p>
+    <div class="adm-confirm-actions">
+      <button class="adm-btn-ghost" onclick="closeConfirm()">Cancel</button>
+      <button class="adm-btn-danger" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="admin.js"></script>
+</body>
+</html>

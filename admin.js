@@ -213,16 +213,31 @@ function openAddModal() {
   document.getElementById('save-label').textContent   = 'Save Plant';
 
   /* CHANGE 1: reset image input and hide preview on Add */
-  document.getElementById('field-image').value             = '';
+  document.getElementById('field-image').value                = '';
   document.getElementById('current-image-wrap').style.display = 'none';
+
+  /* Reset care guide fields */
+  document.getElementById('field-care-planting').value    = '';
+  document.getElementById('field-care-watering').value    = '';
+  document.getElementById('field-care-pruning').value     = '';
+  document.getElementById('field-care-fertilizing').value = '';
 
   openDrawer();
 }
 
 /* ── Edit modal ── */
-function openEditModal(id) {
-  const plant = allPlants.find(p => p.id == id);
-  if (!plant) return;
+async function openEditModal(id) {
+  // Fetch fresh single-plant data (includes careGuide from plant_care table)
+  let plant;
+  try {
+    const res  = await fetch(`api.php?id=${id}`);
+    const data = await res.json();
+    if (!data.success) throw new Error();
+    plant = data.plant;
+  } catch {
+    showToast('Could not load plant data.', true);
+    return;
+  }
 
   document.getElementById('field-id').value          = plant.id;
   document.getElementById('field-local-name').value  = plant.localName    || '';
@@ -263,6 +278,12 @@ function openEditModal(id) {
   }
   /* Reset file input so stale selection from a previous edit doesn't carry over */
   document.getElementById('field-image').value = '';
+
+  /* Care guide fields (may be null if not yet written) */
+  document.getElementById('field-care-planting').value    = plant.careGuide?.planting    || '';
+  document.getElementById('field-care-watering').value    = plant.careGuide?.watering    || '';
+  document.getElementById('field-care-pruning').value     = plant.careGuide?.pruning     || '';
+  document.getElementById('field-care-fertilizing').value = plant.careGuide?.fertilizing || '';
 
   document.getElementById('drawer-title').textContent = 'Edit Plant';
   document.getElementById('drawer-sub').textContent   = plant.localName || '';
@@ -330,6 +351,10 @@ async function submitForm(e) {
   formData.append('lifespan',        document.getElementById('field-lifespan').value.trim());
   formData.append('flower_color',    document.getElementById('field-flower-color').value.trim());
   formData.append('harvest_time',    document.getElementById('field-harvest-time').value.trim());
+  formData.append('care_planting',   document.getElementById('field-care-planting').value.trim());
+  formData.append('care_watering',   document.getElementById('field-care-watering').value.trim());
+  formData.append('care_pruning',    document.getElementById('field-care-pruning').value.trim());
+  formData.append('care_fertilizing',document.getElementById('field-care-fertilizing').value.trim());
 
   /* Append image file only if one was selected */
   const imageFile = document.getElementById('field-image').files[0];

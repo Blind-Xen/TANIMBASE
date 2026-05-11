@@ -219,8 +219,8 @@ if ($action === "add") {
 // ══════════════════════════════════════════════
 } elseif ($action === "delete") {
 
-    $body = json_decode(file_get_contents("php://input"), true);
-    $id   = (int) ($body["id"] ?? 0);
+    // Reads from $_POST because admin.js sends FormData (not JSON)
+    $id = (int) ($_POST["id"] ?? 0);
 
     if (!$id) {
         echo json_encode(["success" => false, "error" => "Missing plant ID."]);

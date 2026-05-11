@@ -236,8 +236,22 @@ function renderGrid(plants) {
 }
 
 /* ── Show plant detail ── */
-function showDetail(id) {
-  const p = allPlants.find(x => x.id == id);
+async function showDetail(id) {
+  // Fetch individual plant including careGuide from api.php?id=X
+  let p;
+  try {
+    const res  = await fetch('api.php?id=' + id);
+    const data = await res.json();
+    if (data.success) {
+      p = data.plant;
+    } else {
+      // Fallback to cached data if fetch fails
+      p = allPlants.find(x => x.id == id);
+    }
+  } catch {
+    // Fallback to cached data if offline
+    p = allPlants.find(x => x.id == id);
+  }
   if (!p) return;
 
   const tags      = parseTags(p.tags);
